@@ -1,15 +1,25 @@
-# Start here — for vendors & teams
+# Start here — for application teams
 
-This page is the **one-page map**. If you are building, deploying, or handing over an
-application for us — whether you're an internal team, a contractor, or a vendor — read
-this first. It tells you **how to use this framework** and **exactly what we expect you
-to deliver**.
+Use this page to find the next step for your application. The framework is for the whole
+project team: different people may contribute based on their responsibilities and
+experience. The checklist asks about the application, not the user's role.
+
+## First, choose your path
+
+- **New application:** use the checklist as you plan and build, then review the evidence
+  before go-live.
+- **Already in production:** use the checklist to identify gaps and organize follow-up
+  work. You do not need to treat it as a new-build sequence.
+
+In either case, [build a checklist](checklist/checklist-generator.md) using the
+application's characteristics. The checklist is a working aid; the
+[Production Readiness Review](readiness/production-readiness-review.md) is the review
+before go-live.
 
 !!! tip "The one thing to understand"
-    These are **design and build guardrails**, not handover paperwork. Read them at the
-    **start** of your project, build to them as you go, and the final review becomes a
-    confirmation — not a surprise. Leaving this to the end is the single most common
-    reason an application is rejected at go-live.
+    These expectations are intended to be considered through the work, not only at
+    handover. Starting early gives the team time to identify requirements and gather
+    evidence before the readiness review.
 
 ## How to use this framework in four steps
 
@@ -21,97 +31,72 @@ graph LR
     S4[<b>4 · Prove & hand over</b><br/>readiness review<br/>evidence + sign-off]
 ```
 
-### Step 1 — Classify your application (Day 1)
+### Step 1 — Understand the application's impact
 Go to **[Criticality Tiers](principles/criticality-tiers.md)** and assign your app a
-**Tier 1 / 2 / 3**. This decides which requirements are mandatory for *you*, so you
-neither over-build a low-risk tool nor under-build a critical system. Everything else on
-this site is right-sized by that tier.
+**Tier 1 / 2 / 3** with the appropriate project stakeholders. The tier helps determine
+which requirements apply to the application. When you need a technical or business
+decision, involve the people responsible for that area.
 
-### Step 2 — Design it right (before you write code)
-Before solutioning is locked in:
+### Step 2 — Plan the application
+As the design takes shape:
 
-- Capture **non-functional requirements** — including the
-  **RTO/RPO** conversation that drives cost. Use the worksheet.
-- Record key decisions as **ADRs** in the repo.
+- Capture **non-functional requirements** (how the application needs to perform and
+  recover), including the **recovery time objective (RTO)** and **recovery point objective
+  (RPO)**. Use the worksheet.
+- Record key architecture decisions in **architecture decision records (ADRs)**.
 - Plan for **resilience** from the start —
-  statelessness, timeouts, retries, probes, graceful shutdown.
-- Complete a **threat model**; submit the **STRA** (and a **PIA** if you handle personal
-  information).
+  for example, design so a restart or temporary dependency outage does not unnecessarily
+  interrupt users.
+- Plan security and privacy assessment activities with the people responsible for them:
+  a **Security Threat and Risk Assessment (STRA)** and, where personal information is
+  involved, a **Privacy Impact Assessment (PIA)**.
 
 ### Step 3 — Build to the guardrails (continuously)
-- Use the **standard CI/CD pipeline template** — it
-  bakes in the mandatory controls (tests + coverage, SAST, SCA, secret scanning, image
-  scanning, **SBOM**, artifact **signing**) so you don't assemble them yourself.
-- No secrets in source or environment variables with literal values — all runtime secrets **MUST** be stored in and injected from **HashiCorp Vault**.
+- Use the **standard CI/CD pipeline template** — it brings together build, test, and
+  security checks. **CI/CD** means the automated process used to build, test, and deliver
+  changes.
+- A **software bill of materials (SBOM)** is an inventory of software components; see
+  which checklist items apply to the application's tier.
+- Keep secrets out of source code and use the approved secrets service for the
+  application's platform.
 - Ship structured logs and metrics from day one — observability is not a go-live add-on.
 
 ### Step 4 — Prove it and hand it over (before go-live)
 Work through the **[Production Readiness Review](readiness/production-readiness-review.md)**.
 Every item asks for **evidence — a link, a report, a test result — not a yes/no claim.**
-When complete, sign-off is recorded in **[readiness record](reference/readiness-record.md)**
-and linked to the CMDB. That record is the audit trail of *who confirmed what, and when*.
+Use the [readiness record](reference/readiness-record.md) guidance when recording
+readiness decisions and evidence.
 
 ---
 
-## What we expect you to deliver
+## What does the team need to deliver?
 
-These are the concrete artifacts you are responsible for producing. For vendor-built
-applications, the items marked **(SOW)** are **contractual deliverables**, not optional
-extras. Which are mandatory depends on your **[tier](principles/criticality-tiers.md)**.
+The generated checklist is the current item-by-item list. It changes based on the
+application's tier, platform, audience, delivery model, and whether it is new or already
+in production. Use it to identify applicable work and the evidence to gather; avoid
+relying on a separate, manually maintained deliverables list.
 
-| # | Deliverable | Gate | Notes |
-|---|---|---|---|
-| 1 | Assigned **criticality tier**, justified | G1 | Drives everything else |
-| 2 | Completed **NFR worksheet** (incl. RTO/RPO, perf targets) | G1 | Template |
-| 3 | **Architecture diagram + ADRs** in the repo | G1 | Decisions, not just diagrams |
-| 3a | **Solution & feature documentation** — full feature set, existing + new | G1→G3 | **(SOW)** — replaces FDD; whole solution, not just the delta |
-| 3b | **Release notes / changelog** — new, changed, removed features | G3 | Old-vs-new always traceable |
-| 4 | **Threat model**; STRA (+ PIA if personal info) | G1 | Submitted/approved |
-| 5 | Pipeline on the **standard template**, all scans passing | G2 | No unresolved criticals/highs |
-| 6 | **Test coverage** meeting the tier threshold — report linked | G2 | **(SOW)** |
-| 7 | **SBOM** generated; artifacts **signed** | G2 | **(SOW)** — Tier 1/2 |
-| 8 | **Resilience evidence** — incl. *verified zero-downtime rolling update* | G3 | The test that catches most incidents |
-| 9 | **Backup + tested restore**; DR/failover tested (Tier 1) | G3 | Meets your stated RPO/RTO |
-| 10 | **Observability** — Sysdig dashboards, logs to the Hive, SLIs/SLOs, alerts | G3 | Routed to the on-call owner |
-| 11 | **Load/performance test to peak** — meets NFR targets | G3 | Evidence attached |
-| 12 | **Runbook** — deploy, rollback, restart, common failures, escalation | G3 | **(SOW)** |
-| 13 | **CMDB registration** + agreed, funded support model | G3 | Who supports it, what hours |
-| 14 | **Service Desk handover** — notified, call script / knowledge article | G3 | The front line that takes the calls |
-| 15 | **Change & release process** + rollback authority | G3 | RFC, release cadence |
-| 16 | **SLA** + any third-party support agreements | G3 | **(SOW)** — contractual, not the engineering SLOs |
-| 17 | **Defect "tombstone" list** at go-live | G3 | For import into the standard tool |
-| 18 | **Maintenance terms** keeping the above true after changes | G3 | **(SOW)** — not a one-time hit |
+For vendor work, confirm contractual deliverables in the applicable agreement or
+Statement of Work (SOW). The checklist does not replace that agreement.
 
-!!! note "Internal (not a vendor deliverable)"
-    Before go-live the ministry/business also confirms an **operating-cost estimate**,
-    **Expense Authority approval**, and that **support is funded** — see PRR §10. An
-    application with no funded support model will not pass the gate.
+## What if an item is not complete?
 
-!!! info "Use it as a checklist"
-    The full, evidence-based version of this list lives on the
-    **[Production Readiness Review](readiness/production-readiness-review.md)** page —
-    open it early and fill it in as you go.
-
-## What happens if a requirement isn't met
-
-- A `MUST` that isn't met **blocks the relevant gate**.
-- An exception is possible only via an **explicit, time-boxed waiver** with a named owner
-  and a remediation date, recorded in the readiness record.
-- A `SHOULD` you're deviating from must be **justified in an ADR**.
-
-This is not bureaucracy for its own sake — it's how we make sure an application can
-actually be operated reliably once it's ours to run.
+Record the gap and discuss it with the people responsible for the application and the
+readiness review. The [Production Readiness Review](readiness/production-readiness-review.md)
+describes the review and sign-off information currently available in this framework.
+Use the project's applicable governance process for decisions about exceptions or risk
+acceptance.
 
 ## Already in production?
 
-If your application is already live (for example, an existing OpenShift app), run the
-**[Production Readiness Review](readiness/production-readiness-review.md)** as a
-**gap assessment**: score each section, and the gaps become a prioritised remediation
-backlog — resilience and observability first.
+Select **Existing app (retrofit)** when you
+[build the checklist](checklist/checklist-generator.md). Use the results to see what is
+already in place, identify gaps, and plan follow-up work. The checklist is a gap
+assessment for an existing application, not a sequence of new-build steps.
 
 ---
 
 <p style="text-align:center; color: var(--md-default-fg-color--light); font-size:.85rem;">
-Questions about applying this to a specific project? Contact Architecture &amp; Platform
-Engineering — and start the readiness record early.
+Questions about applying this to a specific project? Start with the project's
+appropriate business, technical, security, and support contacts.
 </p>

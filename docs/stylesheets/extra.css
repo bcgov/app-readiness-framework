@@ -293,6 +293,14 @@
   margin-bottom: .5rem;
   padding: 0;
 }
+.arr-gen-help {
+  display: block;
+  margin: -.2rem 0 .45rem;
+  color: var(--md-default-fg-color--light);
+  font-size: .75rem;
+  line-height: 1.45;
+}
+.arr-gen-help a { text-decoration: underline; }
 .arr-gen-field label {
   display: block;
   font-size: .82rem;

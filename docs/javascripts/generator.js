@@ -643,14 +643,15 @@
     updateProgress(out);
   }
 
-  // Verification report: what's done (with evidence) and what's outstanding.
-  function toVerificationReport(cfg, out) {
+  // Completed items report: self-reported progress with evidence references.
+  function toCompletedItemsReport(cfg, out) {
     var states = itemRows(out);
     var done = states.filter(function (r) { return r.done; });
     var pend = states.filter(function (r) { return !r.done; });
-    var h = "# Readiness verification report — " + (cfg.app || "Application") + "\n\n> " +
+    var h = "# Readiness progress report — " + (cfg.app || "Application") + "\n\n> " +
       metaLine(cfg) + "\n>\n> " + done.length + " of " + states.length +
-      " items complete · generated " + todayStr() + "\n";
+      " items marked complete · generated " + todayStr() +
+      "\n>\n> Progress and evidence references are provided by the checklist user and have not been independently verified.\n";
     h += "\n## Completed (with evidence)\n";
     if (!done.length) h += "\n_None yet._\n";
     SECTIONS.forEach(function (s) {
@@ -689,16 +690,24 @@
         '<span class="arr-remaining-n">' + selected.length + '</span> of ' + selected.length + ' remaining</div>' +
       '</div>';
 
-    html += '<div class="arr-gen-howto"><strong>How to use this:</strong> for each item, ' +
-      'paste an <strong>evidence link</strong> (repo / PR / doc) and tick it done — evidence is required to ' +
-      'mark an item complete. Your progress <strong>auto-saves in this browser</strong>; use ' +
-      '<em>Save / Load progress</em> to move it between machines. Then export a ' +
-      '<em>one-pager</em> of what\'s left, or a <em>verification report</em> of what\'s done.</div>';
+    html += '<div class="arr-gen-howto"><strong>Application profile:</strong> the labels above summarize ' +
+      'the choices you made about this application; they determine which items appear and do not assess ' +
+      'the person using the tool. <a href="#technical-terms-explained">Explain terms</a>. ' +
+      '<strong>How to use this:</strong> add evidence such as a test result, approved decision, ' +
+      'runbook, or repository change before checking an item complete. This records progress; ' +
+      'it does not independently verify the evidence. Progress <strong>auto-saves in this browser</strong>; ' +
+      'use <em>Save / Load progress</em> to move it between machines. Use the task list for ' +
+      'remaining work, the completed-items report to share recorded progress, or the full checklist ' +
+      'as a printable copy.</div>';
+
+    html += '<div class="arr-gen-howto"><strong>Requirement levels:</strong> ' +
+      '<strong>Must</strong> means required for this application\'s tier; ' +
+      '<strong>Should</strong> means recommended; <strong>Optional</strong> means it is not required.</div>';
 
     html += '<div class="arr-gen-actions">' +
       '<button class="md-button md-button--primary arr-op-btn">Create one-pager of remaining items</button>' +
       '<button class="md-button arr-full-pdf">Full checklist (PDF)</button>' +
-      '<button class="md-button arr-report-btn">Verification report (.md)</button>' +
+      '<button class="md-button arr-report-btn">Completed items report (.md)</button>' +
       '<button class="md-button arr-dl" data-fmt="csv">Task list (.csv)</button>' +
       '</div>';
 
@@ -732,7 +741,7 @@
             '<div class="arr-gen-ev"><span>Evidence expected</span> ' + esc(r.item.evidence) + '</div>' +
             (r.item.covers ? '<div class="arr-gen-covers"><span>Covers</span> ' + esc(r.item.covers) + '</div>' : '') +
             '<div class="arr-gen-eviform">' +
-              '<input type="text" class="arr-item-evidence" placeholder="Paste your evidence link (repo / PR / doc) — required to mark done">' +
+              '<input type="text" class="arr-item-evidence" aria-label="Evidence reference for this checklist item" placeholder="Add evidence (for example, a test result, document, or repository link)">' +
               '<span class="arr-evi-hint">Add evidence to mark this done</span>' +
             '</div>' +
           '</div></li>';
@@ -786,7 +795,7 @@
     out.querySelector(".arr-full-pdf").addEventListener("click", function () { openPdf(cfg, selected, true); });
 
     out.querySelector(".arr-report-btn").addEventListener("click", function () {
-      download(slug(cfg.app || "application") + "-verification-report.md", "text/markdown", toVerificationReport(cfg, out));
+      download(slug(cfg.app || "application") + "-completed-items.md", "text/markdown", toCompletedItemsReport(cfg, out));
     });
 
     out.querySelectorAll(".arr-dl").forEach(function (btn) {
@@ -842,6 +851,13 @@
     });
     if (cfg.platform) { var p = root.querySelector('[name="platform"]'); if (p) p.value = cfg.platform; }
     var o = root.querySelector('[name="optional"]'); if (o) o.checked = !!cfg.includeOptional;
+  }
+
+  function applyEntryPath(root) {
+    var build = new URLSearchParams(window.location.search).get("build");
+    if (build !== "new" && build !== "existing") return;
+    var choice = root.querySelector('[name="build"][value="' + build + '"]');
+    if (choice) choice.checked = true;
   }
 
   function runGenerate(root, stateObj) {
@@ -945,7 +961,7 @@
     root.dataset.wired = "1";
     root.querySelector(".arr-gen-run").addEventListener("click", function () { runGenerate(root); });
     // Load the editable CSV source; it overrides the built-in fallback catalog.
-    loadCatalog(function () { showResume(root); });
+    loadCatalog(function () { applyEntryPath(root); showResume(root); });
   }
 
   if (window.document$ && typeof window.document$.subscribe === "function") {

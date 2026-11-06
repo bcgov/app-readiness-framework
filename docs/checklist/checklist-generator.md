@@ -1,19 +1,72 @@
 # Build your checklist
 
-Answer six questions and get a **right-sized checklist** for *your* application — only the
-items that apply to your tier, platform, and delivery model. For each item, **paste an
-evidence link and tick it done** (evidence is required to mark an item complete). Then
-export a **one-pager of what's left** or a **verification report of what's done**. No
-reading the whole site; you leave with a task list, not a reading assignment.
+Answer questions about the application to get a **right-sized checklist**. The answers
+describe the application—its tier, platform, audience, delivery model, and whether it is
+new or already in production. They do not ask you to identify your role or technical
+experience.
+
+For each item, add a link or reference to evidence (for example, a test result, approved
+decision, runbook, or repository change) before marking it complete. The checkbox stays
+unchecked until evidence is entered. This records the team's progress; it does not
+independently verify the evidence. Progress saves in this browser. You can download a
+task list of remaining work, a report of completed work and evidence, or the full
+checklist.
 
 !!! tip "How it works"
-    **1. Work the checklist** — for each item, add an evidence link (repo / PR / doc) and
-    tick it. Each item links to the detailed
-    [best-practice guidance](../principles/criticality-tiers.md) (opens in a new tab).
-    **2. Your progress auto-saves** in this browser; use **Save / Load progress** to move
-    it between machines. **3. Export** — a *one-pager* of remaining items to create tasks
-    from, or a *verification report* of completed items (with evidence) for sign-off. Not
-    sure of your tier? Classify **up** when in doubt and confirm with Architecture.
+    **1. Review the items** — each item explains why it matters and what evidence to
+    provide. **2. Track progress** — add evidence before marking an item complete.
+    Progress auto-saves in this browser; use **Save / Load progress** to move it between
+    machines. **3. Choose an output** — use the task list for follow-up work, the
+    completed-items report to share progress and evidence, or the full checklist as a
+    printable record. Confirm the application's tier with the appropriate stakeholders.
+
+## Technical terms explained { #technical-terms-explained }
+
+??? info "Open the glossary"
+    - **Tier / criticality:** how much harm an interruption could cause; it helps determine
+      which requirements apply.
+    - **Platform:** where and how the application runs, such as OpenShift, Salesforce, a
+      cloud service, a data centre, or a desktop computer.
+    - **Audience:** the people who use the application, such as government staff or the
+      public.
+    - **Gate:** a project checkpoint. G1 is design, G2 is build, and G3 is readiness.
+    - **MUST / SHOULD / Optional:** required / recommended / optional for the selected
+      tier.
+    - **RTO / RPO:** recovery time objective (how quickly service should return) /
+      recovery point objective (how much recent data the business can afford to lose).
+    - **NFR:** non-functional requirement; a need such as performance, availability, or
+      recovery, rather than a user-facing feature.
+    - **ADR:** architecture decision record; a short note explaining an important
+      technical decision and why it was made.
+    - **CI/CD:** automated steps that build, test, and deliver software changes.
+    - **SAST / SCA / DAST:** automated security checks for source code, third-party
+      components, and a running application.
+    - **SBOM:** software bill of materials; an inventory of software components in an
+      application.
+    - **IaC / GitOps:** managing infrastructure and application changes through
+      version-controlled files and reviewable updates.
+    - **STRA / PIA:** Security Threat and Risk Assessment / Privacy Impact Assessment;
+      assessments of security threats and privacy impacts.
+    - **SLI / SLO:** service level indicator / objective; a measure of service performance
+      and the target the team aims to meet.
+    - **HA / DR:** high availability / disaster recovery; ways to keep a service running
+      or restore it after a major interruption.
+    - **PDB / HPA:** platform settings that help keep enough application copies running
+      during maintenance and adjust the number of copies as demand changes.
+    - **TLS:** the standard method used to protect information sent between systems.
+    - **SSO / RBAC:** single sign-on / role-based access control; signing in through an
+      approved identity service and giving people only the access they need.
+    - **FOIPPA:** British Columbia's Freedom of Information and Protection of Privacy Act.
+    - **UAT:** user acceptance testing; checking that the application supports the
+      intended business tasks.
+    - **12-factor:** a set of practices for building applications that are easier to
+      deploy, configure, and operate.
+    - **APS / API:** the BC Government API gateway / a way for software systems to
+      communicate.
+    - **CMDB:** configuration management database; a register used to track applications
+      and technology assets.
+    - **SOW / SLA:** Statement of Work / Service Level Agreement; contract documents
+      describing work and service expectations.
 
 <div id="arr-gen" markdown="0">
   <div class="arr-gen-form">
@@ -27,37 +80,46 @@ reading the whole site; you leave with a task list, not a reading assignment.
     <div class="arr-gen-row">
       <fieldset class="arr-gen-field">
         <legend class="arr-gen-label">Is this a…</legend>
+        <small class="arr-gen-help">Choose whether you are planning a new application or
+          reviewing one that is already in production.</small>
         <label><input type="radio" name="build" value="new" checked> New build</label>
         <label><input type="radio" name="build" value="existing"> Existing app (retrofit)</label>
       </fieldset>
 
       <fieldset class="arr-gen-field">
-        <legend class="arr-gen-label">Delivered by</legend>
+        <legend class="arr-gen-label">Who is delivering the application?</legend>
+        <small class="arr-gen-help">Choose the delivery arrangement for this application,
+          not your personal role.</small>
         <label><input type="radio" name="delivery" value="internal" checked> Internal team</label>
-        <label><input type="radio" name="delivery" value="vendor"> Vendor (SOW)</label>
+        <label><input type="radio" name="delivery" value="vendor"> Vendor (contract)</label>
       </fieldset>
     </div>
 
     <div class="arr-gen-row">
       <fieldset class="arr-gen-field">
-        <legend class="arr-gen-label">Criticality tier</legend>
-        <label><input type="radio" name="tier" value="1"> Tier 1 — Mission-critical</label>
-        <label><input type="radio" name="tier" value="2" checked> Tier 2 — Business-important</label>
-        <label><input type="radio" name="tier" value="3"> Tier 3 — Supporting</label>
+        <legend class="arr-gen-label">Application impact (criticality tier)</legend>
+        <small class="arr-gen-help">How much harm could an outage cause? Confirm the tier
+          with the people responsible for the application. <a href="../principles/criticality-tiers.md">How to choose a tier</a>.</small>
+        <label><input type="radio" name="tier" value="1"> Tier 1 — High impact (mission-critical)</label>
+        <label><input type="radio" name="tier" value="2" checked> Tier 2 — Important to daily work</label>
+        <label><input type="radio" name="tier" value="3"> Tier 3 — Supporting, lower impact</label>
       </fieldset>
 
       <fieldset class="arr-gen-field">
-        <legend class="arr-gen-label">Audience</legend>
-        <label><input type="radio" name="facing" value="internal" checked> Internal</label>
-        <label><input type="radio" name="facing" value="public"> Public-facing</label>
+        <legend class="arr-gen-label">Who uses the application?</legend>
+        <small class="arr-gen-help">This affects which requirements apply.</small>
+        <label><input type="radio" name="facing" value="internal" checked> Government staff (internal)</label>
+        <label><input type="radio" name="facing" value="public"> Public or external users</label>
       </fieldset>
     </div>
 
     <div class="arr-gen-row">
       <label class="arr-gen-field arr-gen-field--wide">
-        <span class="arr-gen-label">Platform</span>
+        <span class="arr-gen-label">Where does the application run (platform)?</span>
+        <small class="arr-gen-help">If you are unsure, ask the team that builds or hosts
+          the application.</small>
         <select name="platform">
-          <option value="openshift" selected>OpenShift (containers)</option>
+          <option value="openshift" selected>OpenShift (BC Government application platform)</option>
           <option value="salesforce">Salesforce</option>
           <option value="cloud">Public cloud (Azure / AWS)</option>
           <option value="datacenter">BC Gov Data Centre</option>
@@ -69,7 +131,7 @@ reading the whole site; you leave with a task list, not a reading assignment.
 
     <div class="arr-gen-row arr-gen-row--foot">
       <label class="arr-gen-check">
-        <input type="checkbox" name="optional"> Include optional (nice-to-have) items for my tier
+        <input type="checkbox" name="optional"> Include optional items (not required) for this application
       </label>
       <button type="button" class="md-button md-button--primary arr-gen-run">Generate my checklist</button>
     </div>
@@ -78,28 +140,18 @@ reading the whole site; you leave with a task list, not a reading assignment.
   <div class="arr-gen-out" hidden></div>
 </div>
 
-## What happens next
+## Choose the output that fits your next step
 
-You don't need to read the whole site — you leave here with a task list. The flow:
+| Output | Use it to |
+|---|---|
+| **One-pager of remaining items** | Review outstanding work and agree on follow-up. |
+| **Task list (.csv)** | Download outstanding items to open or import into a task tracker. |
+| **Completed items report (.md)** | Share recorded progress and evidence for review; it does not independently verify completion. |
+| **Full checklist (PDF)** | Print or keep a copy of the complete generated list. |
+| **Save / Load progress (.csv)** | Move checklist progress between browsers or machines. |
 
-<div class="arr-flow" markdown>
-
-1. **Generate & review** — answer the questions, then go down the checklist. Click **`details ↗`** on anything unclear (opens in a new tab, so you don't lose your place).
-2. **Add evidence & tick** — for each item, paste an **evidence link** (repo / PR / doc) and tick it done. Evidence is **required** to mark an item complete. Progress **auto-saves in this browser**; use *Save / Load progress* to move it between machines.
-3. **Export what's left** — *Create one-pager of remaining items*, then add them as tasks in your tracker (via *Task list .csv*) or paste them wherever the team works.
-4. **Report what's done** — *Verification report (.md)* lists completed items with their evidence — send it to the vendor / team for sign-off.
-5. **Prove it at handover** — the completed checklist *is* your [Production Readiness Review](../readiness/production-readiness-review.md); sign-off is recorded in the [readiness record](../reference/readiness-record.md) and linked to the CMDB.
-
-</div>
-
-??? note "How to load the list into a task tracker"
-    Download **Task list (.csv)** (or *Copy remaining as text*). The CSV opens in Excel and
-    imports into most task trackers — its headers use common task fields
-    (`short_description`, `description`, `priority`), and priority is pre-set: **2 (High)** for
-    *Must* items and **3 (Moderate)** for *Should*. Or simply attach the file — or paste the
-    list — to the application's **readiness record**.
-
-!!! note "Coming soon — automatic verification"
-    Today you self-report what's done. The [compliance scan](../reference/compliance-enforcement.md)
-    will auto-verify the build & pipeline items (tests, scans, SBOM, signing) and feed the
-    readiness record — so some items tick themselves and status is tracked, not just claimed.
+The checklist helps organize evidence; it does not replace project approval or
+independent review. Use the
+[Production Readiness Review](../readiness/production-readiness-review.md) for the
+readiness review process. See the [technical terms](#technical-terms-explained) when an
+item or its evidence refers to an acronym.

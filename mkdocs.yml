@@ -112,8 +112,7 @@ nav:
   - Home: index.md
   - Start Here: start-here.md
   - Build Your Checklist: checklist/checklist-generator.md
-  - Principles:
-      - Criticality Tiers: principles/criticality-tiers.md
+  - Criticality Tiers: principles/criticality-tiers.md
   - Readiness & Handover:
       - Production Readiness Review: readiness/production-readiness-review.md
   - Runbook Template: starters/index.md

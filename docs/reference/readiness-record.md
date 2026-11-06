@@ -1,14 +1,18 @@
 # Readiness record
 
-Each application's gate progress is tracked in a **readiness record** — one per-application
-record of tier, decisions, evidence, and sign-off, kept outside this site. The site is the
-**guidance**; the readiness record is the **evidence and audit trail** for one application,
-from G1 through go-live.
+The readiness record is the project's place to bring together an application's
+classification, decisions, evidence references, and review outcomes. It is not another
+checklist: the generated checklist identifies applicable items, while the record helps
+the project track decisions and evidence over the application's lifecycle.
+
+The project should identify who maintains the record and who needs to review it. Create
+or identify the record early, update it as decisions and evidence become available, and
+use it to support the readiness review and handover.
 
 !!! note "Where the record lives"
-    The framework is deliberately tool-agnostic about *where* the record is kept — the owning
-    team sets the system. What matters is that every application has one durable, auditable
-    record of its gates, evidence, and sign-off.
+    This framework does not name a records system or replace government records
+    management requirements. Confirm the official project file of record and retention
+    practices with the responsible project or records-management owner.
 
 ## How it fits the lifecycle
 
@@ -20,14 +24,14 @@ graph LR
     D --> E["Approved — registered in the<br/>asset/config register · G4"]
 ```
 
-## What the record captures
+## What to include
 
 - **Identity** — application name, delivery team / vendor, product owner, assigned reviewer.
 - **Classification** — [criticality tier](../principles/criticality-tiers.md) and justification, plus data classification.
 - **Targets** — RTO/RPO and the key NFRs agreed at G1.
 - **Evidence** — links to the artifacts each checklist item asks for (repo, PR, test report, STRA, runbook, …).
-- **Sign-off** — the four-party [Production Readiness Review](../readiness/production-readiness-review.md) decision, with date and any waivers.
+- **Review outcome** — the [Production Readiness Review](../readiness/production-readiness-review.md) decision and date, plus any outstanding items recorded through the applicable process.
 
-Depth scales by criticality tier: Tier 3 is lightweight; Tier 1/2 require the full review with
-evidence attached. Any unmet **MUST** requires a time-boxed **waiver** with an owner and a
-remediation date.
+The project decides how these references are stored in its official record. Follow the
+applicable records-management requirements and confirm record ownership and approval
+responsibilities for the project.

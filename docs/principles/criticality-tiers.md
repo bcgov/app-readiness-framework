@@ -1,17 +1,35 @@
 # Criticality Tiers
 
-Not every application needs gold-grade disaster recovery, 24×7 on-call, and
-multi-region failover. Over-engineering a low-risk internal tool wastes money;
-under-engineering a mission-critical system causes outages and harm. **The tier
-decides which `MUST`s apply.**
+## Why the application tier matters
 
-!!! important "Decide your tier at G1 (design), with the business — not at handover"
-    Don't ask the business *"do you want high availability?"* — they will always say
-    *"24/7, 365."* Ask **how long they can actually be down before there is real harm**,
-    and **how much data they can afford to lose**. Those answers set the tier, the
-    RTO/RPO, and ultimately the cost.
+An application's tier helps the team decide how much resilience, recovery, security, and
+operational preparation it needs. A service that many people depend on, or whose outage
+could cause significant harm, generally needs stronger safeguards than a low-impact
+internal tool.
 
-## The tiers
+The tier is one input to planning. Agree on the application's impact and recovery needs
+with the relevant business and technical stakeholders; record the decision and rationale
+in the project's readiness record.
+
+## How to classify the application
+
+Choose the **highest tier for which any statement is true**:
+
+- **Tier 1 — Mission-critical:** the application is public or external-facing; an outage
+  could cause legal, financial, safety, privacy, or significant reputational harm; it
+  handles highly sensitive data; or the business cannot tolerate more than about an hour
+  of downtime or meaningful data loss.
+- **Tier 2 — Business-important:** an internal team's daily work depends on it; an outage
+  is disruptive but can be tolerated for a few hours; or it holds moderately sensitive
+  data.
+- **Tier 3 — Supporting:** none of the above applies; the application has a limited
+  audience and a brief outage would have low impact.
+
+These are starting points, not substitutes for agreeing the application's actual
+recovery and performance needs. When the impact is unclear, discuss the classification
+with the appropriate project stakeholders before finalizing it.
+
+## What the tiers mean
 
 | | **Tier 1 — Mission-critical** | **Tier 2 — Business-important** | **Tier 3 — Supporting** |
 |---|---|---|---|
@@ -22,14 +40,16 @@ decides which `MUST`s apply.**
 | **Support hours** | Up to 24×7 | Business hours + on-call escalation | Business hours, best-effort |
 | **Audience** | Often public / external | Internal staff | Internal, small group |
 
-> These thresholds are starting points. Record the agreed values as
-> non-functional requirements; they are what actually
-> drive design and cost.
+**Recovery time objective (RTO)** is the target time to restore service after an
+interruption. **Recovery point objective (RPO)** is the amount of data loss, measured in
+time, that the business can tolerate. Agree actual targets for the application; they drive
+design and cost.
 
-## What each tier requires
+## What changes by tier?
 
-The table below summarises how the major guardrails scale. Detailed requirements live
-on each topic page.
+The tier affects which checklist items are mandatory, recommended, or optional. The
+table summarizes how major expectations scale; use the generated checklist for the
+requirements that apply to a particular application.
 
 | Requirement area | Tier 3 | Tier 2 | Tier 1 |
 |---|---|---|---|
@@ -49,21 +69,13 @@ on each topic page.
 | **Runbook + on-call model** | SHOULD | MUST | MUST |
 | **[Production Readiness Review](../readiness/production-readiness-review.md)** | Lightweight | MUST | MUST |
 
-## How to classify
+## What to do next
 
-Pick the **highest** tier for which *any* statement is true:
-
-- **Tier 1** if: the application is public/external facing; OR an outage would cause
-  legal, financial, safety, privacy, or significant reputational harm; OR it handles
-  highly sensitive data; OR the business cannot tolerate more than ~1 hour of downtime
-  or meaningful data loss.
-- **Tier 2** if: an internal team's daily work depends on it; OR an outage is
-  disruptive but tolerable for a few hours; OR it holds moderately sensitive data.
-- **Tier 3** otherwise: limited audience, low impact if briefly unavailable.
-
-When in doubt, classify **up** and discuss with the architecture team. Record the tier
-and the reasoning in the [readiness record](../reference/readiness-record.md)
-and, ideally, an ADR.
+1. Discuss the application's impact and recovery needs with the relevant stakeholders.
+2. Record the tier, rationale, and agreed recovery targets in the
+   [readiness record](../reference/readiness-record.md).
+3. [Build a checklist](../checklist/checklist-generator.md) using the application's
+   characteristics. Use the generated list to plan the applicable work and evidence.
 
 !!! note "Data classification is related but separate"
     Sensitivity/security classification (and whether the app is internal or

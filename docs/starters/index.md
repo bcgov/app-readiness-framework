@@ -1,5 +1,15 @@
 # Runbook template
 
+A **runbook** is practical guidance for operating and supporting an application. It helps
+a person who did not build the application handle routine tasks, respond to common
+problems, and know where to escalate. The development or vendor team can prepare it with
+input from the people who will support the application; the project should agree who
+maintains it after handover.
+
+Use this template when preparing the applicable runbook item in the
+[generated checklist](../checklist/checklist-generator.md). Whether and how much runbook
+detail is expected depends on the application's tier and support needs.
+
 !!! tip "Copy, don't recreate"
     A runbook is the one document that lets someone who did **not** build the app operate it.
     Copy the template below into `docs/runbook.md` in your repo and fill it in — the code
