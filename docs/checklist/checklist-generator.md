@@ -12,13 +12,17 @@ independently verify the evidence. Progress saves in this browser. You can downl
 task list of remaining work, a report of completed work and evidence, or the full
 checklist.
 
+**When to use it:** at design (before build), during build, before go-live, and for
+applications already in production as a gap assessment. The checklist covers the
+application; platform-level operations stay in the
+[BC Developer Guide](https://developer.gov.bc.ca/docs/default/component/bc-developer-guide/).
+
 !!! tip "How it works"
-    **1. Review the items** — each item explains why it matters and what evidence to
-    provide. **2. Track progress** — add evidence before marking an item complete.
-    Progress auto-saves in this browser; use **Save / Load progress** to move it between
-    machines. **3. Choose an output** — use the task list for follow-up work, the
-    completed-items report to share progress and evidence, or the full checklist as a
-    printable record. Confirm the application's tier with the appropriate stakeholders.
+    **1. Define the application** (below) → **2. Work the checklist** → **3. Add evidence**
+    before marking an item complete → **4. Choose an output** at the end. Progress
+    auto-saves in this browser; use **Save / Load progress** to move it between
+    machines. Hover or focus a dotted term for its meaning. Confirm the application's tier
+    with the appropriate stakeholders.
 
 ## Technical terms explained { #technical-terms-explained }
 
@@ -107,9 +111,11 @@ checklist.
 
       <fieldset class="arr-gen-field">
         <legend class="arr-gen-label">Who uses the application?</legend>
-        <small class="arr-gen-help">This affects which requirements apply.</small>
-        <label><input type="radio" name="facing" value="internal" checked> Government staff (internal)</label>
-        <label><input type="radio" name="facing" value="public"> Public or external users</label>
+        <small class="arr-gen-help">Choose all that apply. Public or external use adds requirements
+          such as accessibility and privacy controls.</small>
+        <label><input type="radio" name="facing" value="internal" checked> Government staff only (internal)</label>
+        <label><input type="radio" name="facing" value="public"> Public or external users only</label>
+        <label><input type="radio" name="facing" value="both"> Both internal and public/external</label>
       </fieldset>
     </div>
 
