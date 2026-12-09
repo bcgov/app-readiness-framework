@@ -99,7 +99,7 @@ checklist.
       <fieldset class="arr-gen-field">
         <legend class="arr-gen-label">Application impact (criticality tier)</legend>
         <small class="arr-gen-help">How much harm could an outage cause? Confirm the tier
-          with the people responsible for the application. <a href="../principles/criticality-tiers.md">How to choose a tier</a>.</small>
+          with the people responsible for the application. <a href="../../principles/criticality-tiers/">How to choose a tier</a>.</small>
         <label><input type="radio" name="tier" value="1"> Tier 1 — High impact (mission-critical)</label>
         <label><input type="radio" name="tier" value="2" checked> Tier 2 — Important to daily work</label>
         <label><input type="radio" name="tier" value="3"> Tier 3 — Supporting, lower impact</label>

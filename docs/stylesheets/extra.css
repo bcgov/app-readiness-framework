@@ -380,8 +380,17 @@
   font-size: .8rem; padding: .35rem .55rem;
   border: 1px solid var(--md-default-fg-color--lighter);
   border-radius: 7px; background: var(--md-default-bg-color); color: var(--md-default-fg-color);
-  font-family: inherit;
+  font-family: inherit; resize: vertical; min-height: 3.2rem; line-height: 1.4;
 }
+.arr-gen-eviform { align-items: flex-start; }
+.arr-evi-hint { padding-top: .45rem; }
+.arr-gen-outputs {
+  margin-top: 2rem; padding-top: 1rem;
+  border-top: 2px solid var(--md-default-fg-color--lightest);
+}
+.arr-gen-outputs h3 { margin-top: 0; }
+.arr-gen-outputs-help { font-size: .85rem; color: var(--md-default-fg-color--light); }
+.arr-reset-btn { margin: 0 0 0 .8rem; padding: .1rem .7rem; font-size: .75rem; cursor: pointer; }
 .arr-item-evidence:focus { outline: 2px solid var(--arr-blue-300); outline-offset: 1px; }
 .arr-evi-hint { font-size: .7rem; color: var(--md-default-fg-color--light); white-space: nowrap; }
 .arr-gen-list li.has-evidence .arr-evi-hint { display: none; }

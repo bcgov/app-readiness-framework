@@ -687,7 +687,8 @@
         (cfg.build === "existing" ? '<span class="arr-crumb">Retrofit</span>' : '') +
       '</div>' +
       '<div class="arr-gen-progress"><span class="arr-done-n">0</span> done &middot; ' +
-        '<span class="arr-remaining-n">' + selected.length + '</span> of ' + selected.length + ' remaining</div>' +
+        '<span class="arr-remaining-n">' + selected.length + '</span> of ' + selected.length + ' remaining ' +
+        '<button type="button" class="md-button arr-reset-btn">Start over</button></div>' +
       '</div>';
 
     html += '<div class="arr-gen-howto"><strong>Application profile:</strong> the labels above summarize ' +
@@ -704,21 +705,25 @@
       '<strong>Must</strong> means required for this application\'s tier; ' +
       '<strong>Should</strong> means recommended; <strong>Optional</strong> means it is not required.</div>';
 
-    html += '<div class="arr-gen-actions">' +
+    // Outputs are the last step: built here, appended after the checklist items.
+    var outHtml = '<div class="arr-gen-outputs"><h3>Final step: choose an output</h3>' +
+      '<p class="arr-gen-outputs-help">Use these once you have worked through the items above. ' +
+      'Evidence you entered appears in the completed-items report and the full checklist.</p>' +
+      '<div class="arr-gen-actions">' +
       '<button class="md-button md-button--primary arr-op-btn">Create one-pager of remaining items</button>' +
       '<button class="md-button arr-full-pdf">Full checklist (PDF)</button>' +
       '<button class="md-button arr-report-btn">Completed items report (.md)</button>' +
       '<button class="md-button arr-dl" data-fmt="csv">Task list (.csv)</button>' +
       '</div>';
 
-    html += '<div class="arr-gen-progressbar">' +
+    outHtml += '<div class="arr-gen-progressbar">' +
       '<button class="md-button arr-save-btn">Save progress (.csv)</button>' +
       '<label class="md-button arr-load-lbl">Load progress (.csv)' +
         '<input type="file" class="arr-load-input" accept=".csv,text/csv" hidden></label>' +
       '<span class="arr-autosave">Progress auto-saves in this browser; the CSV opens in Excel and re-imports here.</span>' +
       '</div>';
 
-    html += '<div class="arr-onepager" hidden></div>';
+    outHtml += '<div class="arr-onepager" hidden></div></div>';
 
     SECTIONS.forEach(function (s) {
       var key = s[0], label = s[1], gate = s[2];
@@ -741,13 +746,15 @@
             '<div class="arr-gen-ev"><span>Evidence expected</span> ' + esc(r.item.evidence) + '</div>' +
             (r.item.covers ? '<div class="arr-gen-covers"><span>Covers</span> ' + esc(r.item.covers) + '</div>' : '') +
             '<div class="arr-gen-eviform">' +
-              '<input type="text" class="arr-item-evidence" aria-label="Evidence reference for this checklist item" placeholder="Add evidence (for example, a test result, document, or repository link)">' +
+              '<textarea rows="2" class="arr-item-evidence" aria-label="Evidence reference for this checklist item" placeholder="Add a link or short note (for example, a test result, document, or repository link). It appears in the completed-items report and full checklist."></textarea>' +
               '<span class="arr-evi-hint">Add evidence to mark this done</span>' +
             '</div>' +
           '</div></li>';
       });
       html += '</ul></div>';
     });
+
+    html += outHtml;
 
     var out = root.querySelector(".arr-gen-out");
     out.innerHTML = html;
@@ -820,6 +827,17 @@
         } catch (e) { alert("Sorry — that doesn't look like a saved progress CSV."); }
       };
       fr.readAsText(f);
+    });
+
+    out.querySelector(".arr-reset-btn").addEventListener("click", function () {
+      if (!window.confirm("Start over? This clears the checklist and the evidence saved in this browser for " +
+        (cfg.app || "this application") + ". Download your progress first if you want to keep it.")) return;
+      try { localStorage.removeItem(stateKey(cfg)); localStorage.removeItem("arr-last"); } catch (e) {}
+      out.innerHTML = "";
+      out.hidden = true;
+      var first = root.querySelector(".arr-gen-form input, .arr-gen-form select");
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (first) first.focus();
     });
 
     updateProgress(out);
