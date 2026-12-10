@@ -53,35 +53,16 @@ platform, audience, and delivery model—not the user's role or technical experi
     Readiness Review to review readiness before go-live. For an application already in
     production, use the checklist to identify gaps and plan follow-up work.
 
-## Explore
+## When to use it
 
-<div class="grid cards" markdown>
+| Stage | How the checklist helps |
+|---|---|
+| **Design** | Set the criticality tier and capture decisions and requirements before build starts. |
+| **Build** | Confirm pipeline, security and resilience expectations as the application is delivered. |
+| **Before go-live** | Gather evidence for the [Production Readiness Review](readiness/production-readiness-review.md). |
+| **In production** | Run it as a gap assessment and plan follow-up. Tier terms follow the [criticality tiers](principles/criticality-tiers.md). |
 
--   :material-layers-triple:{ .lg .middle } &nbsp; __Criticality tiers__
-
-    ---
-
-    Learn how application impact helps determine which expectations apply.
-
-    [:octicons-arrow-right-24: Understand the tiers](principles/criticality-tiers.md)
-
--   :material-rocket-launch:{ .lg .middle } &nbsp; __Production Readiness Review__
-
-    ---
-
-    Learn about the readiness review and how evidence supports a go-live decision.
-
-    [:octicons-arrow-right-24: Read about the review](readiness/production-readiness-review.md)
-
--   :material-clipboard-check-outline:{ .lg .middle } &nbsp; __Readiness record__
-
-    ---
-
-    Read the current guidance about recording readiness decisions and evidence.
-
-    [:octicons-arrow-right-24: Read about the record](reference/readiness-record.md)
-
-</div>
+For the readiness record format, see the [readiness record](reference/readiness-record.md).
 
 ---
 <p style="text-align:center; color: var(--md-default-fg-color--light); font-size:.78rem;">

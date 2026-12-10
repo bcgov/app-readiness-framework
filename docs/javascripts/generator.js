@@ -79,6 +79,10 @@
       "Config in images or changed by hand causes drift; secrets never belong in code.",
       "Config per environment + managed secrets store ({{SECRETS}}) + IaC in the repo.",
       ["M","M","S"], { covers: "Externalised config \u00b7 managed secrets \u00b7 IaC \u00b7 GitOps", link: "https://developer.gov.bc.ca/docs/default/component/platform-developer-docs/docs/secrets-management/vault-secrets-management-service/" }),
+    I("build", "Tag and register the code repository",
+      "Repositories that can't be found or tied to an owner can't be inventoried, supported or linked to the CMDB.",
+      "Repo topics for ministry and application name + README owner, support vendor and Systems Catalog application name + repo URL recorded in the Systems Catalog.",
+      ["M","M","S"], { covers: "Ministry topic \u00b7 application-name topic \u00b7 README ownership fields \u00b7 catalog repo URL", link: "https://developer.gov.bc.ca/docs/default/component/bc-developer-guide/use-github-in-bcgov/bc-government-organizations-in-github/" }),
     I("build", "Follow Salesforce build practices",
       "Salesforce enforces hard per-transaction limits and deploys metadata, not containers.",
       "Bulkified code + documented sandbox & deployment path.",
@@ -139,7 +143,7 @@
     /* --- Operability & support (G3) --- */
     I("operability", "Runbook & funded support model",
       "Someone who didn't build it must be able to operate it, and support must be funded.",
-      "Runbook (deploy/rollback/restart/failures/escalation) + agreed on-call/support hours.",
+      "Application runbook (deploy/rollback/restart/failures/escalation) + agreed on-call/support hours. Platform-level operations stay in the BC Developer Guide; the runbook covers only this application.",
       ["M","M","S"], { covers: "Runbook \u00b7 on-call / support model & hours", link: "../../starters/#runbook" }),
     I("operability", "Register & manage change",
       "The CMDB is where apps are tracked; change needs control and a rollback authority.",
@@ -165,7 +169,7 @@
   function tierIndex(tier) { return { "1": 0, "2": 1, "3": 2 }[tier]; }
 
   function applies(item, cfg) {
-    if (item.facing && item.facing !== cfg.facing) return false;
+    if (item.facing && item.facing !== cfg.facing && cfg.facing !== "both") return false;
     if (item.vendor && cfg.delivery !== "vendor") return false;
     if (item.platform && item.platform.indexOf(cfg.platform) === -1) return false;
     return true;
@@ -174,7 +178,7 @@
   // Platform decides the implementation of a capability. {{MONITOR}}/{{LOGS}}/{{SECRETS}}
   // tokens in item text are resolved to the selected platform's actual tooling.
   var PLATFORM_TOOLS = {
-    openshift:  { monitor: "Sysdig", logs: "the Hive", secrets: "HashiCorp Vault (Agent Injector / CSI)" },
+    openshift:  { monitor: "your monitoring platform, e.g. Sysdig", logs: "your logging platform, e.g. the Hive", secrets: "HashiCorp Vault (Agent Injector / CSI)" },
     salesforce: { monitor: "Salesforce Event Monitoring", logs: "Salesforce native logging / Event Monitoring", secrets: "Named Credentials & protected settings" },
     cloud:      { monitor: "the cloud provider's monitoring (Azure Monitor / CloudWatch)", logs: "the cloud provider's logging (App Insights / CloudWatch Logs)", secrets: "the cloud secrets manager (Key Vault / Secrets Manager)" },
     datacenter: { monitor: "the data-centre monitoring stack", logs: "central logging", secrets: "an approved managed secrets store" },
@@ -237,6 +241,57 @@
   function esc(s) { return String(s).replace(/[&<>]/g, function (c) {
     return { "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]; }); }
 
+  function facingLabel(f) {
+    return f === "public" ? "Public-facing" : f === "both" ? "Internal and public" : "Internal";
+  }
+
+  var TERMS = {
+    "RTO": "Recovery time objective: how quickly service should return",
+    "RPO": "Recovery point objective: how much recent data can be lost",
+    "NFR": "Non-functional requirement: performance, availability, recovery and similar needs",
+    "ADR": "Architecture decision record: a short note on an important technical decision",
+    "STRA": "Security Threat and Risk Assessment",
+    "PIA": "Privacy Impact Assessment",
+    "SAST": "Static application security testing of source code",
+    "SCA": "Software composition analysis of third-party components",
+    "SBOM": "Software bill of materials: an inventory of components",
+    "IaC": "Infrastructure as code",
+    "GitOps": "Managing deployments through version-controlled, reviewable files",
+    "SLI": "Service level indicator: a measure of service performance",
+    "SLO": "Service level objective: the target for an SLI",
+    "HA": "High availability",
+    "DR": "Disaster recovery",
+    "TLS": "Standard encryption for data sent between systems",
+    "SSO": "Single sign-on",
+    "RBAC": "Role-based access control",
+    "FOIPPA": "Freedom of Information and Protection of Privacy Act (BC)",
+    "UAT": "User acceptance testing",
+    "APS": "BC Government API gateway service",
+    "CMDB": "Configuration management database",
+    "SOW": "Statement of Work",
+    "SLA": "Service level agreement",
+    "CI/CD": "Automated build, test and delivery steps",
+    "COTS": "Commercial off-the-shelf software",
+    "WCAG": "Web Content Accessibility Guidelines",
+    "IDIR": "BC Government internal identity",
+    "BCSC": "BC Services Card",
+    "PDB": "Pod disruption budget: keeps enough copies running during maintenance",
+    "HPA": "Horizontal pod autoscaler: adjusts copies as demand changes"
+  };
+  var TERM_RE = new RegExp("(^|[^A-Za-z0-9])(" + Object.keys(TERMS).map(function (k) {
+    return k.replace("/", "\\/"); }).join("|") + ")(s?)(?![A-Za-z0-9])", "g");
+
+  // Escapes text, adds a definition on the first use of each term (seen is
+  // shared across one checklist) and links the BC Developer Guide.
+  function rich(text, seen) {
+    return esc(text).replace(TERM_RE, function (m, pre, term, s) {
+      if (seen[term]) return m;
+      seen[term] = true;
+      return pre + '<abbr class="arr-term" tabindex="0" title="' + TERMS[term] + '">' + term + s + '</abbr>';
+    }).replace(/BC Developer Guide/g,
+      '<a href="https://developer.gov.bc.ca/docs/default/component/bc-developer-guide/" target="_blank" rel="noopener">BC Developer Guide</a>');
+  }
+
   function sectionMeta(key) {
     for (var i = 0; i < SECTIONS.length; i++) if (SECTIONS[i][0] === key) return SECTIONS[i];
     return [key, key, ""];
@@ -259,7 +314,7 @@
 
   function metaLine(cfg) {
     return tierLabel(cfg.tier) + " · " +
-      (cfg.facing === "public" ? "Public-facing" : "Internal") + " · " +
+      facingLabel(cfg.facing) + " · " +
       platformLabel(cfg.platform) + " · " +
       (cfg.delivery === "vendor" ? "Vendor-built" : "Internal team") +
       (cfg.build === "existing" ? " · retrofit" : "");
@@ -438,7 +493,7 @@
     }
     meta("Application:", app);
     meta("Tier:", tierLabel(cfg.tier));
-    meta("Profile:", (cfg.facing === "public" ? "Public-facing" : "Internal") + "   ·   " +
+    meta("Profile:", facingLabel(cfg.facing) + "   ·   " +
       platformLabel(cfg.platform) + "   ·   " + (cfg.delivery === "vendor" ? "Vendor-built" : "Internal team") +
       (cfg.build === "existing" ? "   ·   retrofit" : ""));
     doc.setFont("helvetica", "bold"); setText(NAVY); doc.text("Generated:", x0, y);
@@ -641,6 +696,7 @@
       if (cb) { cb.checked = !!st.done && has; li.classList.toggle("done", cb.checked); }
     });
     updateProgress(out);
+    if (out._updateSteps) out._updateSteps(false);
   }
 
   // Completed items report: self-reported progress with evidence references.
@@ -660,7 +716,7 @@
       h += "\n### " + s[1] + "\n";
       items.forEach(function (r) {
         h += "- [x] **" + LABELS[r.ob] + "** — " + r.item.title + "\n" +
-             "  - Evidence: " + (r.evidence || "_(none provided)_") + "\n";
+             "  - Evidence: " + (r.evidence ? r.evidence.replace(/\r?\n/g, "\n    ") : "_(none provided)_") + "\n";
       });
     });
     h += "\n## Outstanding\n";
@@ -678,16 +734,23 @@
     var by = group(selected);
     var flat = [];
 
-    var html = '<div class="arr-gen-summary">' +
+    var seen = {};
+    var html = '<ol class="arr-steps" aria-label="Progress through the checklist">' +
+      '<li class="is-done"><span>1</span> Define application</li>' +
+      '<li class="is-current" data-step="checklist"><span>2</span> Work the checklist</li>' +
+      '<li data-step="evidence"><span>3</span> Add evidence</li>' +
+      '<li data-step="output"><span>4</span> Choose an output</li></ol>' +
+      '<div class="arr-gen-summary">' +
       '<div class="arr-gen-crumbs">' +
         '<span class="pill pill-t' + cfg.tier + '">' + tierLabel(cfg.tier) + '</span>' +
-        '<span class="arr-crumb">' + (cfg.facing === "public" ? "Public-facing" : "Internal") + '</span>' +
+        '<span class="arr-crumb">' + facingLabel(cfg.facing) + '</span>' +
         '<span class="arr-crumb">' + platformLabel(cfg.platform) + '</span>' +
         '<span class="arr-crumb">' + (cfg.delivery === "vendor" ? "Vendor-built" : "Internal team") + '</span>' +
         (cfg.build === "existing" ? '<span class="arr-crumb">Retrofit</span>' : '') +
       '</div>' +
       '<div class="arr-gen-progress"><span class="arr-done-n">0</span> done &middot; ' +
-        '<span class="arr-remaining-n">' + selected.length + '</span> of ' + selected.length + ' remaining</div>' +
+        '<span class="arr-remaining-n">' + selected.length + '</span> of ' + selected.length + ' remaining ' +
+        '<button type="button" class="md-button arr-reset-btn">Start over</button></div>' +
       '</div>';
 
     html += '<div class="arr-gen-howto"><strong>Application profile:</strong> the labels above summarize ' +
@@ -704,21 +767,25 @@
       '<strong>Must</strong> means required for this application\'s tier; ' +
       '<strong>Should</strong> means recommended; <strong>Optional</strong> means it is not required.</div>';
 
-    html += '<div class="arr-gen-actions">' +
+    // Outputs are the last step: built here, appended after the checklist items.
+    var outHtml = '<div class="arr-gen-outputs"><h3>Final step: choose an output</h3>' +
+      '<p class="arr-gen-outputs-help">Use these once you have worked through the items above. ' +
+      'Evidence you entered appears in the completed-items report and the full checklist.</p>' +
+      '<div class="arr-gen-actions">' +
       '<button class="md-button md-button--primary arr-op-btn">Create one-pager of remaining items</button>' +
       '<button class="md-button arr-full-pdf">Full checklist (PDF)</button>' +
       '<button class="md-button arr-report-btn">Completed items report (.md)</button>' +
       '<button class="md-button arr-dl" data-fmt="csv">Task list (.csv)</button>' +
       '</div>';
 
-    html += '<div class="arr-gen-progressbar">' +
+    outHtml += '<div class="arr-gen-progressbar">' +
       '<button class="md-button arr-save-btn">Save progress (.csv)</button>' +
       '<label class="md-button arr-load-lbl">Load progress (.csv)' +
         '<input type="file" class="arr-load-input" accept=".csv,text/csv" hidden></label>' +
       '<span class="arr-autosave">Progress auto-saves in this browser; the CSV opens in Excel and re-imports here.</span>' +
       '</div>';
 
-    html += '<div class="arr-onepager" hidden></div>';
+    outHtml += '<div class="arr-onepager" hidden></div></div>';
 
     SECTIONS.forEach(function (s) {
       var key = s[0], label = s[1], gate = s[2];
@@ -734,25 +801,68 @@
           '<label class="arr-check" title="Add evidence, then tick"><input type="checkbox" class="arr-item-done"></label>' +
           pill(r.ob) +
           '<div class="arr-gen-item">' +
-            '<div class="arr-gen-title">' + esc(r.item.title) +
+            '<div class="arr-gen-title">' + rich(r.item.title, seen) +
               (docUrl ? ' <a class="arr-gen-doc" href="' + docUrl + '" target="_blank" rel="noopener">details ↗</a>' : '') +
               (r.item.applies ? ' <span class="arr-applies">' + esc(r.item.applies) + '</span>' : '') + '</div>' +
-            '<div class="arr-gen-why"><span>Why</span> ' + esc(r.item.why) + '</div>' +
-            '<div class="arr-gen-ev"><span>Evidence expected</span> ' + esc(r.item.evidence) + '</div>' +
-            (r.item.covers ? '<div class="arr-gen-covers"><span>Covers</span> ' + esc(r.item.covers) + '</div>' : '') +
+            '<div class="arr-gen-why"><span>Why</span> ' + rich(r.item.why, seen) + '</div>' +
+            '<div class="arr-gen-ev"><span>Evidence expected</span> ' + rich(r.item.evidence, seen) +
+              (r.item.covers ? ' <em class="arr-gen-covers">Includes: ' + rich(r.item.covers, seen) + '</em>' : '') + '</div>' +
             '<div class="arr-gen-eviform">' +
-              '<input type="text" class="arr-item-evidence" aria-label="Evidence reference for this checklist item" placeholder="Add evidence (for example, a test result, document, or repository link)">' +
+              '<textarea rows="2" class="arr-item-evidence" aria-label="Evidence reference for this checklist item" placeholder="Add a link or short note (for example, a test result, document, or repository link). It appears in the completed-items report and full checklist."></textarea>' +
               '<span class="arr-evi-hint">Add evidence to mark this done</span>' +
             '</div>' +
           '</div></li>';
       });
-      html += '</ul></div>';
+      html += '</ul>' +
+        '<div class="arr-gen-nav">' +
+          '<button type="button" class="md-button arr-nav-prev">&larr; Previous</button>' +
+          '<button type="button" class="md-button md-button--primary arr-nav-next">Next &rarr;</button>' +
+        '</div></div>';
     });
+
+    html += outHtml;
 
     var out = root.querySelector(".arr-gen-out");
     out.innerHTML = html;
     out.hidden = false;
     out._flat = flat;
+
+    // Next / Previous move between sections and the final output step.
+    var stops = out.querySelectorAll(".arr-gen-section, .arr-gen-outputs");
+    function updateSteps(activeEnd) {
+      var anyEv = !!out.querySelector(".arr-item-evidence") &&
+        Array.prototype.some.call(out.querySelectorAll(".arr-item-evidence"), function (e) { return e.value.trim(); });
+      function st(name, cls) {
+        var li = out.querySelector('.arr-steps [data-step="' + name + '"]');
+        if (li) li.className = cls;
+      }
+      st("checklist", activeEnd ? "is-done" : "is-current");
+      st("evidence", anyEv ? "is-done" : "");
+      st("output", activeEnd ? "is-current" : "");
+      Array.prototype.forEach.call(out.querySelectorAll(".arr-steps li"), function (li) {
+        if (li.classList.contains("is-current")) li.setAttribute("aria-current", "step");
+        else li.removeAttribute("aria-current");
+      });
+    }
+    out._updateSteps = updateSteps;
+    updateSteps(false);
+    out.addEventListener("click", function (e) {
+      var b = e.target.closest && e.target.closest(".arr-nav-prev, .arr-nav-next");
+      if (!b) return;
+      var cur = b.closest(".arr-gen-section");
+      var i = Array.prototype.indexOf.call(stops, cur);
+      var to = b.classList.contains("arr-nav-next") ? stops[i + 1] : (i > 0 ? stops[i - 1] : out.querySelector(".arr-steps"));
+      if (to) {
+        to.setAttribute("tabindex", "-1");
+        to.scrollIntoView({ behavior: "smooth", block: "start" });
+        to.focus({ preventScroll: true });
+        updateSteps(to.classList.contains("arr-gen-outputs"));
+      }
+    });
+    var firstPrev = out.querySelector(".arr-gen-section .arr-nav-prev");
+    if (firstPrev) firstPrev.textContent = "\u2190 Back to top";
+    var lastNext = out.querySelectorAll(".arr-gen-section .arr-nav-next");
+    if (lastNext.length) lastNext[lastNext.length - 1].textContent = "Choose an output \u2192";
 
     // tick requires evidence; clearing evidence unticks
     out.addEventListener("change", function (e) {
@@ -778,6 +888,7 @@
         li.classList.remove("needs-evidence");
         if (!has) { var cb = li.querySelector(".arr-item-done"); if (cb && cb.checked) { cb.checked = false; li.classList.remove("done"); updateProgress(out); } }
         saveLocal(cfg, out);
+        updateSteps(false);
       }
     });
 
@@ -820,6 +931,17 @@
         } catch (e) { alert("Sorry — that doesn't look like a saved progress CSV."); }
       };
       fr.readAsText(f);
+    });
+
+    out.querySelector(".arr-reset-btn").addEventListener("click", function () {
+      if (!window.confirm("Start over? This clears the checklist and the evidence saved in this browser for " +
+        (cfg.app || "this application") + ". Download your progress first if you want to keep it.")) return;
+      try { localStorage.removeItem(stateKey(cfg)); localStorage.removeItem("arr-last"); } catch (e) {}
+      out.innerHTML = "";
+      out.hidden = true;
+      var first = root.querySelector(".arr-gen-form input, .arr-gen-form select");
+      root.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (first) first.focus();
     });
 
     updateProgress(out);
