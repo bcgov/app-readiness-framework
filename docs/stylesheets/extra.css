@@ -575,3 +575,6 @@
 abbr.arr-term { text-decoration: underline dotted; cursor: help; }
 abbr.arr-term:focus-visible { outline: 2px solid var(--md-accent-fg-color); outline-offset: 2px; }
 .arr-gen-covers { display: block; margin-top: .2rem; }
+abbr.arr-term { position: relative; }
+abbr.arr-term:focus::after { content: attr(title); position: absolute; left: 0; top: 100%; z-index: 5; width: max-content; max-width: 18rem; padding: .3rem .5rem; border-radius: .2rem; background: var(--md-default-fg-color); color: var(--md-default-bg-color); font-size: .72rem; font-weight: 400; font-style: normal; line-height: 1.3; }
+.arr-gen-section:focus, .arr-gen-outputs:focus { outline: none; }

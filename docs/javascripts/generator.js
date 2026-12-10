@@ -692,6 +692,7 @@
       if (cb) { cb.checked = !!st.done && has; li.classList.toggle("done", cb.checked); }
     });
     updateProgress(out);
+    if (out._updateSteps) out._updateSteps(false);
   }
 
   // Completed items report: self-reported progress with evidence references.
@@ -711,7 +712,7 @@
       h += "\n### " + s[1] + "\n";
       items.forEach(function (r) {
         h += "- [x] **" + LABELS[r.ob] + "** — " + r.item.title + "\n" +
-             "  - Evidence: " + (r.evidence || "_(none provided)_") + "\n";
+             "  - Evidence: " + (r.evidence ? r.evidence.replace(/\r?\n/g, "\n    ") : "_(none provided)_") + "\n";
       });
     });
     h += "\n## Outstanding\n";
@@ -834,7 +835,13 @@
       st("checklist", activeEnd ? "is-done" : "is-current");
       st("evidence", anyEv ? "is-done" : "");
       st("output", activeEnd ? "is-current" : "");
+      Array.prototype.forEach.call(out.querySelectorAll(".arr-steps li"), function (li) {
+        if (li.classList.contains("is-current")) li.setAttribute("aria-current", "step");
+        else li.removeAttribute("aria-current");
+      });
     }
+    out._updateSteps = updateSteps;
+    updateSteps(false);
     out.addEventListener("click", function (e) {
       var b = e.target.closest && e.target.closest(".arr-nav-prev, .arr-nav-next");
       if (!b) return;
@@ -842,7 +849,9 @@
       var i = Array.prototype.indexOf.call(stops, cur);
       var to = b.classList.contains("arr-nav-next") ? stops[i + 1] : (i > 0 ? stops[i - 1] : out.querySelector(".arr-steps"));
       if (to) {
+        to.setAttribute("tabindex", "-1");
         to.scrollIntoView({ behavior: "smooth", block: "start" });
+        to.focus({ preventScroll: true });
         updateSteps(to.classList.contains("arr-gen-outputs"));
       }
     });
